@@ -88,6 +88,10 @@
       back: "Atrás",
       donateInvalidAmount: "Ingresá un monto válido.",
       donateError: "No se pudo iniciar el pago. Probá de nuevo en un momento.",
+
+      spentLabel: "Dinero gastado",
+      spentResetTitle: "Poner en cero",
+      spentResetConfirmText: "¿Poner en cero tu contador de dinero gastado?",
     },
     en: {
       pageTitle: "Associate Market — Scarface 1920",
@@ -172,6 +176,10 @@
       back: "Back",
       donateInvalidAmount: "Enter a valid amount.",
       donateError: "Couldn't start the payment. Please try again in a moment.",
+
+      spentLabel: "Money spent",
+      spentResetTitle: "Reset to zero",
+      spentResetConfirmText: "Reset your money spent counter to zero?",
     },
   };
 
@@ -520,6 +528,7 @@
     els.landing.hidden = true;
     els.roomScreen.hidden = false;
     els.roomCodeLabel.textContent = code;
+    renderSpent("room");
     connectWS();
   }
 
@@ -1312,6 +1321,7 @@
       soloState = freshSoloState();
       soloState.started = true; // still playing - just reset the decks
       saveSoloState();
+      setSpent("solo", 0);
       updateSoloButtonLabel();
       renderSolo();
     });
@@ -1321,9 +1331,55 @@
     openConfirm(t("soloFinishConfirmText"), () => {
       soloState = freshSoloState();
       saveSoloState();
+      setSpent("solo", 0);
       updateSoloButtonLabel();
       els.soloScreen.hidden = true;
       els.landing.hidden = false;
+    });
+  });
+
+  // ---------- Money spent counter ----------
+  // Purely personal bookkeeping: each player tracks on their own device how
+  // much they've spent, to subtract from their final money. Never synced.
+
+  const SPENT_STORAGE_PREFIX = "scarface-spent-";
+
+  function spentKey(scope) {
+    if (scope === "room") return roomCode ? `${SPENT_STORAGE_PREFIX}room-${roomCode}` : null;
+    return `${SPENT_STORAGE_PREFIX}solo`;
+  }
+
+  function getSpent(scope) {
+    const key = spentKey(scope);
+    const n = key ? parseInt(localStorage.getItem(key), 10) : 0;
+    return Number.isFinite(n) && n > 0 ? n : 0;
+  }
+
+  function setSpent(scope, value) {
+    const key = spentKey(scope);
+    if (!key) return;
+    localStorage.setItem(key, String(Math.max(0, value)));
+    renderSpent(scope);
+  }
+
+  function renderSpent(scope) {
+    document.querySelectorAll(`.spent-counter[data-spent-scope="${scope}"] .spent-value`).forEach((el) => {
+      el.textContent = `$${getSpent(scope)}`;
+    });
+  }
+
+  document.querySelectorAll(".spent-counter").forEach((widget) => {
+    const scope = widget.dataset.spentScope;
+    widget.addEventListener("click", (e) => {
+      const deltaBtn = e.target.closest("[data-spent-delta]");
+      if (deltaBtn) {
+        setSpent(scope, getSpent(scope) + Number(deltaBtn.dataset.spentDelta));
+        return;
+      }
+      if (e.target.closest("[data-spent-reset]")) {
+        if (getSpent(scope) === 0) return;
+        openConfirm(t("spentResetConfirmText"), () => setSpent(scope, 0));
+      }
     });
   });
 

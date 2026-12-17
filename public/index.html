@@ -73,6 +73,20 @@
   </div>
 
   <main class="room-main">
+    <section class="spent-section">
+      <div class="spent-counter" data-spent-scope="room">
+        <span class="spent-label" data-i18n="spentLabel">Dinero gastado</span>
+        <div class="spent-controls">
+          <button type="button" class="spent-btn" data-spent-delta="-5">−5</button>
+          <button type="button" class="spent-btn" data-spent-delta="-1">−1</button>
+          <span class="spent-value">$0</span>
+          <button type="button" class="spent-btn" data-spent-delta="1">+1</button>
+          <button type="button" class="spent-btn" data-spent-delta="5">+5</button>
+          <button type="button" class="spent-btn spent-reset" data-spent-reset title="Poner en cero" data-i18n-title="spentResetTitle">↺</button>
+        </div>
+      </div>
+    </section>
+
     <section class="market-section">
       <h2 class="section-title" data-i18n="marketTitle">Mercado</h2>
       <div class="market-row">
@@ -131,6 +145,20 @@
   </header>
 
   <main class="room-main solo-main">
+    <section class="spent-section">
+      <div class="spent-counter" data-spent-scope="solo">
+        <span class="spent-label" data-i18n="spentLabel">Dinero gastado</span>
+        <div class="spent-controls">
+          <button type="button" class="spent-btn" data-spent-delta="-5">−5</button>
+          <button type="button" class="spent-btn" data-spent-delta="-1">−1</button>
+          <span class="spent-value">$0</span>
+          <button type="button" class="spent-btn" data-spent-delta="1">+1</button>
+          <button type="button" class="spent-btn" data-spent-delta="5">+5</button>
+          <button type="button" class="spent-btn spent-reset" data-spent-reset title="Poner en cero" data-i18n-title="spentResetTitle">↺</button>
+        </div>
+      </div>
+    </section>
+
     <section class="solo-decks-section">
       <h2 class="section-title" data-i18n="soloDecksTitle">Enforcer Decks</h2>
       <div class="solo-decks-row">
